@@ -51,8 +51,8 @@ describe("updateCharacter", () => {
   });
 
   it("throws when the chid does not exist", async () => {
-    expect(
-      await updateCharacter(db, { chid: 999, cName: "X" }, "Y"),
+    await expect(
+      updateCharacter(db, { chid: 999, cName: "X" }, "Y"),
     ).rejects.toThrow("updateCharacter");
   });
 });
