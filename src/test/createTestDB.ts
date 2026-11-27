@@ -6,7 +6,7 @@ const flat = (p: unknown[]) =>
   p.length === 1 && Array.isArray(p[0]) ? p[0] : p;
 
 export function createTestDB(): SQLiteDatabase {
-  const raw = new Database(":memory");
+  const raw = new Database(":memory:");
   raw.exec(INIT_DB);
 
   const db = {
