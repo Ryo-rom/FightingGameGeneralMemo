@@ -58,9 +58,8 @@ export async function deleteComboByChid(db: SQLiteDatabase, chid: number) {
   const placeholder = coids.map(() => "?").join(" OR ");
 
   if (!coids) {
-    throw new Error(
-      `deleteComboByChid: Can't find any combo with chid = ${chid}.`,
-    );
+    // There is no row to delete
+    return;
   }
 
   try {
