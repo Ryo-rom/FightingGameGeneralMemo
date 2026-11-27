@@ -69,9 +69,8 @@ export async function deleteButtonSetByChid(db: SQLiteDatabase, chid: number) {
   );
 
   if (!rows) {
-    throw new Error(
-      `deleteButtonSetByChid: Can't find any buttons with chid=${chid}.`,
-    );
+    // There is no row  to delete
+    return;
   }
 
   try {
@@ -90,9 +89,8 @@ export async function deleteButtonSetByBid(db: SQLiteDatabase, bid: number) {
     [bid],
   );
   if (!rows) {
-    throw new Error(
-      `deleteButtonSetByBid: Can't find any buttons with bid=${bid}.`,
-    );
+    // There is no row to delete
+    return;
   }
   try {
     await runQuery(db, `DELETE FROM buttonSet WHERE bid = ?`, [bid], rows);
