@@ -4,14 +4,15 @@ import { SQLiteDatabase } from "expo-sqlite";
 import type { Presets } from "@/data/types";
 import { countRows, runQuery } from "@/utils/repository";
 
+// TODO: replace runAsync with runQuery
 export async function insertPreset(
   db: SQLiteDatabase,
   newPresetName: string,
   newPresetButtons: Buttons[],
 ) {
   try {
-    await db.withTransactionAsync(async () => {
-      const result1 = await db.runAsync(
+    await db.withExclusiveTransactionAsync(async (txn) => {
+      const result1 = await txn.runAsync(
         `INSERT INTO presetName(pName) VALUES(?)`,
         [newPresetName],
       );
@@ -20,7 +21,7 @@ export async function insertPreset(
       }
 
       const pid = (
-        await db.getFirstAsync<{ p: number }>(
+        await txn.getFirstAsync<{ p: number }>(
           `SELECT pid AS p FROM presetName WHERE pName = ?`,
           [newPresetName],
         )
@@ -32,7 +33,7 @@ export async function insertPreset(
       const placeholder = newPresetButtons.map(() => "(?, ?, ?)").join(", ");
       const prms = newPresetButtons.flatMap<number>((b) => [pid, b.idx, b.bid]);
 
-      const result2 = await db.runAsync(
+      const result2 = await txn.runAsync(
         `INSERT INTO buttonPreset(pid, idx, bid) VALUES ${placeholder}`,
         prms,
       );
@@ -71,14 +72,14 @@ export async function updatePresetButtons(
   newButtons: Buttons[],
 ) {
   try {
-    await db.withTransactionAsync(async () => {
+    await db.withExclusiveTransactionAsync(async (txn) => {
       const numButtons = await countRows(
-        db,
+        txn,
         `SELECT COUNT(*) FROM buttonPreset WHERE pid = ?`,
         [pid],
       );
       await runQuery(
-        db,
+        txn,
         `DELETE FROM buttonPreset WHERE pid = ?`,
         [pid],
         numButtons,
@@ -87,7 +88,7 @@ export async function updatePresetButtons(
       const placeholder = newButtons.map(() => "(?, ?, ?)").join(", ");
       const prms = newButtons.flatMap<number>((b) => [pid, b.idx, b.bid]);
       await runQuery(
-        db,
+        txn,
         `INSERT INTO buttonPreset(pid, idx, bid) VALUES ${placeholder}`,
         prms,
         newButtons.length,
@@ -102,17 +103,17 @@ export async function updatePresetButtons(
 
 export async function deletePresetByPid(db: SQLiteDatabase, pid: string) {
   try {
-    await db.withTransactionAsync(async () => {
+    await db.withExclusiveTransactionAsync(async (txn) => {
       const numButtons = await countRows(
-        db,
+        txn,
         `SELECT COUNT(*) FROM buttonPreset WHERE pid = ?`,
         [pid],
       );
       if (!numButtons) throw new Error(`Can't get the number of buttons`);
 
-      await runQuery(db, `DELETE FROM presetName WHERE pid = ?`, [pid]);
+      await runQuery(txn, `DELETE FROM presetName WHERE pid = ?`, [pid]);
       await runQuery(
-        db,
+        txn,
         `DELETE FROM buttonPreset WHERE pid = ?`,
         [pid],
         numButtons,

@@ -3,6 +3,7 @@ import { SQLiteDatabase } from "expo-sqlite";
 import type { Buttons } from "@/data/types";
 import { countRows, runQuery } from "@/utils/repository";
 
+// TODO: replace runAsync with runQuery
 export async function insertButtonSet(
   db: SQLiteDatabase,
   chid: number,
@@ -11,8 +12,8 @@ export async function insertButtonSet(
   const placeholder = buttons.map(() => "(?, ?, ?)").join(", ");
   const prms = buttons.flatMap<number>((b) => [chid, b.bid, b.idx]);
   try {
-    await db.withTransactionAsync(async () => {
-      const result = await db.runAsync(
+    await db.withExclusiveTransactionAsync(async (txn) => {
+      const result = await txn.runAsync(
         `INSERT INTO buttonSet(chid, bid, idx) VALUES ${placeholder}`,
         prms,
       );
@@ -31,6 +32,7 @@ export async function insertButtonSet(
   }
 }
 
+// TODO: replace runAsync with runQuery
 export async function updateButtonSet(
   db: SQLiteDatabase,
   chid: number,
@@ -41,9 +43,9 @@ export async function updateButtonSet(
   const prms = buttons.flatMap((b) => [chid, b.bid, b.idx]);
 
   try {
-    await db.withTransactionAsync(async () => {
-      await db.runAsync(`DELETE FROM buttonSet WHERE chid = ?`, chid);
-      const result = await db.runAsync(
+    await db.withExclusiveTransactionAsync(async (txn) => {
+      await txn.runAsync(`DELETE FROM buttonSet WHERE chid = ?`, chid);
+      const result = await txn.runAsync(
         `INSERT INTO buttonSet(chid, bid, idx) VALUES ${placeholder}`,
         prms,
       );

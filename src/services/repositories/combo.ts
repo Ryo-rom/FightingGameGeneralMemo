@@ -39,9 +39,9 @@ export async function updateCombo(
 
 export async function deleteComboByCoid(db: SQLiteDatabase, coid: number) {
   try {
-    await db.withTransactionAsync(async () => {
-      await runQuery(db, `DELETE FROM combo WHERE coid = ?`, [coid]);
-      await deleteComboSetByCoid(db, coid);
+    await db.withExclusiveTransactionAsync(async (txn) => {
+      await runQuery(txn, `DELETE FROM combo WHERE coid = ?`, [coid]);
+      await deleteComboSetByCoid(txn, coid);
     });
   } catch (e: unknown) {
     if (e instanceof Error) {
@@ -63,10 +63,10 @@ export async function deleteComboByChid(db: SQLiteDatabase, chid: number) {
   }
 
   try {
-    await db.withTransactionAsync(async () => {
-      await db.runAsync(`DELETE FROM combo WHERE chid = ?`, chid);
+    await db.withExclusiveTransactionAsync(async (txn) => {
+      await txn.runAsync(`DELETE FROM combo WHERE chid = ?`, chid);
       await runQuery(
-        db,
+        txn,
         `DELETE FROM comboSet WHERE coid = ${placeholder}`,
         coids.map((i) => i.coid),
         coids.length,

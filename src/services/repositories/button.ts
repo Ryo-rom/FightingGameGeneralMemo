@@ -39,13 +39,13 @@ export async function deleteButton(
   bName: string,
 ) {
   try {
-    await db.withTransactionAsync(async () => {
-      await runQuery(db, `DELETE FROM button WHERE bid=? AND bName=?`, [
+    await db.withExclusiveTransactionAsync(async (txn) => {
+      await runQuery(txn, `DELETE FROM button WHERE bid=? AND bName=?`, [
         bid,
         bName,
       ]);
-      await deleteButtonSetByBid(db, bid);
-      await deletePresetByBid(db, bid);
+      await deleteButtonSetByBid(txn, bid);
+      await deletePresetByBid(txn, bid);
     });
   } catch (e: unknown) {
     if (e instanceof Error) {
