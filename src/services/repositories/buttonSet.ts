@@ -3,7 +3,6 @@ import { SQLiteDatabase } from "expo-sqlite";
 import type { Buttons } from "@/data/types";
 import { countRows, runQuery } from "@/utils/repository";
 
-// TODO: replace runAsync with runQuery
 export async function insertButtonSet(
   db: SQLiteDatabase,
   chid: number,
@@ -13,17 +12,12 @@ export async function insertButtonSet(
   const prms = buttons.flatMap<number>((b) => [chid, b.bid, b.idx]);
   try {
     await db.withExclusiveTransactionAsync(async (txn) => {
-      const result = await txn.runAsync(
+      await runQuery(
+        txn,
         `INSERT INTO buttonSet(chid, bid, idx) VALUES ${placeholder}`,
         prms,
+        buttons.length,
       );
-      const numButtons = buttons.length;
-
-      if (result.changes !== numButtons) {
-        throw new Error(
-          `Expected ${numButtons} rows to change, but ${result.changes} rows changed.`,
-        );
-      }
     });
   } catch (e: unknown) {
     if (e instanceof Error) {
@@ -32,29 +26,23 @@ export async function insertButtonSet(
   }
 }
 
-// TODO: replace runAsync with runQuery
 export async function updateButtonSet(
   db: SQLiteDatabase,
   chid: number,
   buttons: Buttons[],
 ) {
-  const numButtons = buttons.length;
   const placeholder = buttons.map(() => "(?, ?, ?)").join(", ");
   const prms = buttons.flatMap((b) => [chid, b.bid, b.idx]);
 
   try {
     await db.withExclusiveTransactionAsync(async (txn) => {
       await txn.runAsync(`DELETE FROM buttonSet WHERE chid = ?`, chid);
-      const result = await txn.runAsync(
+      await runQuery(
+        txn,
         `INSERT INTO buttonSet(chid, bid, idx) VALUES ${placeholder}`,
         prms,
+        buttons.length,
       );
-
-      if (result.changes !== numButtons) {
-        throw new Error(
-          `Expected ${numButtons} rows to change, but ${result.changes} rows changed.`,
-        );
-      }
     });
   } catch (e: unknown) {
     if (e instanceof Error) {

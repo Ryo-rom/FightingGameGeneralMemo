@@ -4,7 +4,6 @@ import { SQLiteDatabase } from "expo-sqlite";
 import type { Presets } from "@/data/types";
 import { countRows, runQuery } from "@/utils/repository";
 
-// TODO: replace runAsync with runQuery
 export async function insertPreset(
   db: SQLiteDatabase,
   newPresetName: string,
@@ -12,13 +11,9 @@ export async function insertPreset(
 ) {
   try {
     await db.withExclusiveTransactionAsync(async (txn) => {
-      const result1 = await txn.runAsync(
-        `INSERT INTO presetName(pName) VALUES(?)`,
-        [newPresetName],
-      );
-      if (result1.changes !== 1) {
-        throw new Error("Fail inserting preset name.");
-      }
+      await runQuery(txn, `INSERT INTO presetName(pName) VALUES(?)`, [
+        newPresetName,
+      ]);
 
       const pid = (
         await txn.getFirstAsync<{ p: number }>(
@@ -33,13 +28,12 @@ export async function insertPreset(
       const placeholder = newPresetButtons.map(() => "(?, ?, ?)").join(", ");
       const prms = newPresetButtons.flatMap<number>((b) => [pid, b.idx, b.bid]);
 
-      const result2 = await txn.runAsync(
+      await runQuery(
+        txn,
         `INSERT INTO buttonPreset(pid, idx, bid) VALUES ${placeholder}`,
         prms,
+        newPresetButtons.length,
       );
-      if (result2.changes !== newPresetButtons.length) {
-        throw new Error("Fail inserting preset buttons.");
-      }
     });
   } catch (e: unknown) {
     if (e instanceof Error) {
