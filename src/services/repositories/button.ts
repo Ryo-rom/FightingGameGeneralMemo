@@ -51,6 +51,7 @@ export async function deleteButton(
     if (e instanceof Error) {
       throw new Error(`deleteButton: ${e.message}(bid=${bid}, bName=${bName})`);
     }
+    throw e;
   }
 }
 

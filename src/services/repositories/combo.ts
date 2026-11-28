@@ -17,6 +17,7 @@ export async function insertCombo(
     if (e instanceof Error) {
       throw new Error(`insertCombo: ${e.message}(combo=${cmb}, chid=${chid})`);
     }
+    throw e;
   }
 }
 
@@ -34,6 +35,7 @@ export async function updateCombo(
     if (e instanceof Error) {
       throw new Error(`updateCombo: ${e.message}(coid = ${coid})`);
     }
+    throw e;
   }
 }
 
@@ -47,6 +49,7 @@ export async function deleteComboByCoid(db: SQLiteDatabase, coid: number) {
     if (e instanceof Error) {
       throw new Error(`deleteCombo: ${e.message}(coid=${coid})`);
     }
+    throw e;
   }
 }
 
@@ -76,5 +79,6 @@ export async function deleteComboByChid(db: SQLiteDatabase, chid: number) {
     if (e instanceof Error) {
       throw new Error(`deleteComboByChid: ${e.message}.(chid = ${chid})`);
     }
+    throw e;
   }
 }

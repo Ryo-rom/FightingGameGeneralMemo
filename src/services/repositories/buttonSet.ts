@@ -23,6 +23,7 @@ export async function insertButtonSet(
     if (e instanceof Error) {
       throw new Error(`insertButtonSet: ${e.message}(chid=${chid})`);
     }
+    throw e;
   }
 }
 
@@ -48,6 +49,7 @@ export async function updateButtonSet(
     if (e instanceof Error) {
       throw new Error(`updateButtonSet: ${e.message}(chid=${chid})`);
     }
+    throw e;
   }
 }
 
@@ -69,6 +71,7 @@ export async function deleteButtonSetByChid(db: SQLiteDatabase, chid: number) {
     if (e instanceof Error) {
       throw new Error(`deleteButtonSetByChid: ${e.message}(chid=${chid})`);
     }
+    throw e;
   }
 }
 
@@ -88,6 +91,7 @@ export async function deleteButtonSetByBid(db: SQLiteDatabase, bid: number) {
     if (e instanceof Error) {
       throw new Error(`deleteButtonSetByBid: ${e.message}(bid=${bid})`);
     }
+    throw e;
   }
 }
 

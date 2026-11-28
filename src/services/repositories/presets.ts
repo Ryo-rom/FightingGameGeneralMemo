@@ -57,6 +57,7 @@ export async function updatePresetName(
     if (e instanceof Error) {
       throw new Error(`updatePresetName: ${e.message}(pid=${pid})`);
     }
+    throw e;
   }
 }
 
@@ -92,6 +93,7 @@ export async function updatePresetButtons(
     if (e instanceof Error) {
       throw new Error(`updatePresetButtons: ${e.message}`);
     }
+    throw e;
   }
 }
 
@@ -138,6 +140,7 @@ export async function deletePresetByBid(db: SQLiteDatabase, bid: number) {
     if (e instanceof Error) {
       throw new Error(`deletePresetByBid: ${e.message}(bid=${bid})`);
     }
+    throw e;
   }
 }
 

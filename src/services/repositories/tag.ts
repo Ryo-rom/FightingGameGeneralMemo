@@ -18,6 +18,7 @@ export async function insertTag(
     if (e instanceof Error) {
       throw new Error(`insertTag: ${e.message}(tName=${tName}, type=${type})`);
     }
+    throw e;
   }
 }
 
@@ -35,6 +36,7 @@ export async function updateTag(
     if (e instanceof Error) {
       throw new Error(`updateTag: ${e.message}(tid=${tid})`);
     }
+    throw e;
   }
 }
 
@@ -46,6 +48,7 @@ export async function deleteTag(db: SQLiteDatabase, tid: number) {
     if (e instanceof Error) {
       throw new Error(`deleteTag: ${e.message}(tid=${tid})`);
     }
+    throw e;
   }
 }
 
