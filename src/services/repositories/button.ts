@@ -1,8 +1,6 @@
 import type { Buttons } from "@/data/types";
 import { runQuery } from "@/utils/repository";
 import { SQLiteDatabase } from "expo-sqlite";
-import { deleteButtonSetByBid } from "./buttonSet";
-import { deletePresetByBid } from "./presets";
 
 export async function insertButton(db: SQLiteDatabase, newButtonName: string) {
   try {
@@ -39,14 +37,10 @@ export async function deleteButton(
   bName: string,
 ) {
   try {
-    await db.withExclusiveTransactionAsync(async (txn) => {
-      await runQuery(txn, `DELETE FROM button WHERE bid=? AND bName=?`, [
-        bid,
-        bName,
-      ]);
-      await deleteButtonSetByBid(txn, bid);
-      await deletePresetByBid(txn, bid);
-    });
+    await runQuery(db, `DELETE FROM button WHERE bid=? AND bName=?`, [
+      bid,
+      bName,
+    ]);
   } catch (e: unknown) {
     if (e instanceof Error) {
       throw new Error(`deleteButton: ${e.message}(bid=${bid}, bName=${bName})`);

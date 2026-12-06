@@ -7,6 +7,7 @@ const flat = (p: unknown[]) =>
 
 export function createTestDB(): SQLiteDatabase {
   const raw = new Database(":memory:");
+  raw.exec("PRAGMA foreign_keys = ON");
   raw.exec(INIT_DB);
 
   const db = {
@@ -22,10 +23,12 @@ export function createTestDB(): SQLiteDatabase {
     execAsync: async (sql: string) => {
       raw.exec(sql);
     },
-    withTransactionAsync: async (fn: () => Promise<void>) => {
+    withExclusiveTransactionAsync: async (
+      fn: (txn: unknown) => Promise<void>,
+    ) => {
       raw.exec("BEGIN");
       try {
-        await fn();
+        await fn(db);
         raw.exec("COMMIT");
       } catch (e) {
         raw.exec("ROLLBACK");

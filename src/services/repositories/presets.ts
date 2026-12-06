@@ -99,46 +99,10 @@ export async function updatePresetButtons(
 
 export async function deletePresetByPid(db: SQLiteDatabase, pid: string) {
   try {
-    await db.withExclusiveTransactionAsync(async (txn) => {
-      const numButtons = await countRows(
-        txn,
-        `SELECT COUNT(*) FROM buttonPreset WHERE pid = ?`,
-        [pid],
-      );
-      if (!numButtons) throw new Error(`Can't get the number of buttons`);
-
-      await runQuery(txn, `DELETE FROM presetName WHERE pid = ?`, [pid]);
-      await runQuery(
-        txn,
-        `DELETE FROM buttonPreset WHERE pid = ?`,
-        [pid],
-        numButtons,
-      );
-    });
+    await runQuery(db, `DELETE FROM presetName WHERE pid = ?`, [pid]);
   } catch (e: unknown) {
     if (e instanceof Error) {
       throw new Error(`deletePreset: ${e.message}(pid = ${pid})`);
-    }
-    throw e;
-  }
-}
-
-export async function deletePresetByBid(db: SQLiteDatabase, bid: number) {
-  const rows = await countRows(
-    db,
-    `SELECT COUNT(*) FROM buttonPreset WHERE bid = ?`,
-    [bid],
-  );
-  if (!rows) {
-    throw new Error(
-      `deletePresetByBid: Can't find any rows with bid = ${bid}.`,
-    );
-  }
-  try {
-    await runQuery(db, `DELETE FROM buttonPreset WHERE bid = ?`, [bid], rows);
-  } catch (e: unknown) {
-    if (e instanceof Error) {
-      throw new Error(`deletePresetByBid: ${e.message}(bid=${bid})`);
     }
     throw e;
   }

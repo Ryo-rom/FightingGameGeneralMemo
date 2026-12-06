@@ -2,7 +2,6 @@ import { SQLiteDatabase } from "expo-sqlite";
 
 import type { Tags } from "@/data/types";
 import { runQuery } from "@/utils/repository";
-import { deleteComboSetByTid } from "./comboSet";
 
 export async function insertTag(
   db: SQLiteDatabase,
@@ -43,7 +42,6 @@ export async function updateTag(
 export async function deleteTag(db: SQLiteDatabase, tid: number) {
   try {
     await runQuery(db, `DELETE FROM tag WHERE tid = ?`, [tid]);
-    await deleteComboSetByTid(db, tid);
   } catch (e: unknown) {
     if (e instanceof Error) {
       throw new Error(`deleteTag: ${e.message}(tid=${tid})`);
