@@ -73,12 +73,15 @@ export async function updatePresetButtons(
         `SELECT COUNT(*) FROM buttonPreset WHERE pid = ?`,
         [pid],
       );
-      await runQuery(
-        txn,
-        `DELETE FROM buttonPreset WHERE pid = ?`,
-        [pid],
-        numButtons,
-      );
+
+      if (numButtons > 0) {
+        await runQuery(
+          txn,
+          `DELETE FROM buttonPreset WHERE pid = ?`,
+          [pid],
+          numButtons,
+        );
+      }
 
       const placeholder = newButtons.map(() => "(?, ?, ?)").join(", ");
       const prms = newButtons.flatMap<number>((b) => [pid, b.idx, b.bid]);
@@ -97,12 +100,12 @@ export async function updatePresetButtons(
   }
 }
 
-export async function deletePresetByPid(db: SQLiteDatabase, pid: string) {
+export async function deletePresetByPid(db: SQLiteDatabase, pid: number) {
   try {
     await runQuery(db, `DELETE FROM presetName WHERE pid = ?`, [pid]);
   } catch (e: unknown) {
     if (e instanceof Error) {
-      throw new Error(`deletePreset: ${e.message}(pid = ${pid})`);
+      throw new Error(`deletePresetByPid: ${e.message}(pid = ${pid})`);
     }
     throw e;
   }
@@ -111,14 +114,16 @@ export async function deletePresetByPid(db: SQLiteDatabase, pid: string) {
 export async function fetchPresetNameList(
   db: SQLiteDatabase,
 ): Promise<Presets[]> {
-  return await db.getAllAsync<Presets>(`SELECT pid, pName FROM presetName`);
+  return await db.getAllAsync<Presets>(
+    `SELECT pid, pName FROM presetName ORDER BY pid`,
+  );
 }
 
 export async function fetchPresetButtons(
   db: SQLiteDatabase,
   pid: number,
 ): Promise<Buttons[]> {
-  const sql = `SELECT bid, b.bName, idx
+  const sql = `SELECT b.bid, b.bName, idx
   FROM buttonPreset AS p
   INNER JOIN button AS b ON p.bid=b.bid
   WHERE pid = ?
