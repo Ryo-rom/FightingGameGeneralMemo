@@ -17,7 +17,7 @@ export async function runQuery(
 
   if (result.changes !== n) {
     throw new Error(
-      `expected ${n} row to change, but ${result.changes} rows changed)`,
+      `expected ${n} row to change, but ${result.changes} rows changed`,
     );
   }
 }
