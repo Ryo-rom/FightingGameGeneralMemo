@@ -14,7 +14,7 @@ beforeEach(() => {
 });
 
 describe("InsertCharacter", () => {
-  it("Inserted character can be fetched", async () => {
+  it("inserts a character", async () => {
     await insertCharacter(db, "Taro");
     expect(await fetchCharacterList(db)).toEqual([{ chid: 1, cName: "Taro" }]);
   });

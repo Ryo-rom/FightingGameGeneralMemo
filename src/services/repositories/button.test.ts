@@ -17,7 +17,7 @@ beforeEach(() => {
 });
 
 describe("insertButton", () => {
-  it("inserted button can be fetch", async () => {
+  it("inserts a button", async () => {
     await insertButton(db, "P");
     expect(await fetchButtonList(db)).toEqual([{ bid: 1, bName: "P" }]);
   });
