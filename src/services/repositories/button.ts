@@ -15,17 +15,17 @@ export async function insertButton(db: SQLiteDatabase, newButtonName: string) {
 
 export async function updateButton(
   db: SQLiteDatabase,
-  btn: Buttons,
+  bid: number,
   newButtonName: string,
 ) {
   try {
     await runQuery(db, `UPDATE button SET bName=? WHERE bid=?`, [
       newButtonName,
-      btn.bid,
+      bid,
     ]);
   } catch (e: unknown) {
     if (e instanceof Error) {
-      throw new Error(`updateButton: ${e.message}(bid=${btn.bid})`);
+      throw new Error(`updateButton: ${e.message}(bid=${bid})`);
     }
     throw e;
   }
