@@ -42,7 +42,7 @@ export async function deleteComboByCoid(db: SQLiteDatabase, coid: number) {
     await runQuery(db, `DELETE FROM combo WHERE coid = ?`, [coid]);
   } catch (e: unknown) {
     if (e instanceof Error) {
-      throw new Error(`deleteCombo: ${e.message}(coid=${coid})`);
+      throw new Error(`deleteComboByCoid: ${e.message}(coid=${coid})`);
     }
     throw e;
   }
