@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS buttonSet(
   , bid INTEGER NOT NULL REFERENCES button(bid) ON DELETE CASCADE
   , idx INTEGER NOT NULL
         CHECK(idx BETWEEN 0 AND 59)
-  , PRIMARY KEY(chid, bid)
+  , PRIMARY KEY(chid, bid, idx)
   , UNIQUE(chid, idx)
 );
 
