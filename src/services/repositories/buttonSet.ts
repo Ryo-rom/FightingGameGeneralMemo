@@ -3,6 +3,8 @@ import { SQLiteDatabase } from "expo-sqlite";
 import type { Buttons } from "@/data/types";
 import { runQuery } from "@/utils/repository";
 
+// ButtonSet is deleted automatically when the character deletes by DELETE CASCADE
+
 export async function insertButtonSet(
   db: SQLiteDatabase,
   chid: number,
