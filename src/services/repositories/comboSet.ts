@@ -19,6 +19,7 @@ export async function insertComboSet(
     if (e instanceof Error) {
       throw new Error(`insertComboSet: ${e.message}(coid=${coid}, tid=${tid})`);
     }
+    throw e;
   }
 }
 
@@ -40,6 +41,25 @@ export async function updateComboSet(
         `updateComboSet: ${e.message}(coid=${coid}, tid=${tid}, newValue=${newVal})`,
       );
     }
+    throw e;
+  }
+}
+
+export async function deleteComboSet(
+  db: SQLiteDatabase,
+  coid: number,
+  tid: number,
+) {
+  try {
+    await runQuery(db, "DELETE FROM comboSet WHERE coid=? AND tid=?", [
+      coid,
+      tid,
+    ]);
+  } catch (e: unknown) {
+    if (e instanceof Error) {
+      throw new Error(`deleteComboSet: ${e.message}(coid=${coid}, tid=${tid})`);
+    }
+    throw e;
   }
 }
 
@@ -49,9 +69,10 @@ export async function fetchComboSetByCoid(
 ): Promise<Tags[]> {
   return await db.getAllAsync<Tags>(
     `SELECT c.tid, c.coid, t.tName, t.type, c.value 
-        FROM comboSet AS c INNER JOIN tag AS t ON c.tid=t.tid
-        WHERE coid = ?`,
-    coid,
+     FROM comboSet AS c INNER JOIN tag AS t ON c.tid=t.tid
+     WHERE coid = ?
+     ORDER BY c.tid`,
+    [coid],
   );
 }
 
@@ -62,15 +83,25 @@ export async function fetchComboSetByCoid(
  * @param value
  * @returns coid[]
  */
-export async function fetchComboSetByTid(
+export async function fetchComboSetByTidChid(
   db: SQLiteDatabase,
   tid: number,
-  value: number,
+  chid: number,
+  value?: number,
 ): Promise<number[]> {
-  return (
-    await db.getAllAsync<{ coid: number }>(
-      `SELECT coid FROM comboSet WHERE tid = ? AND value = ?`,
-      [tid, value],
-    )
-  ).map((v) => v.coid);
+  const checkValue = value != null ? "AND value = ?" : "";
+  const sql = `
+    SELECT cs.coid
+    FROM comboSet AS cs
+    WHERE tid = ?
+    ${checkValue}
+    AND cs.coid IN (
+      SELECT coid
+      FROM combo
+      WHERE chid = ?)
+    ORDER BY coid`;
+
+  const prm = value != null ? [tid, value, chid] : [tid, chid];
+
+  return (await db.getAllAsync<{ coid: number }>(sql, prm)).map((v) => v.coid);
 }
