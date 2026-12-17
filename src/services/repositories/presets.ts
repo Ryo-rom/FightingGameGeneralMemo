@@ -10,17 +10,13 @@ export async function insertPreset(
   newPresetButtons: Buttons[],
 ) {
   try {
-    await db.withTransactionAsync(async () => {
-      const result1 = await db.runAsync(
-        `INSERT INTO presetName(pName) VALUES(?)`,
-        [newPresetName],
-      );
-      if (result1.changes !== 1) {
-        throw new Error("Fail inserting preset name.");
-      }
+    await db.withExclusiveTransactionAsync(async (txn) => {
+      await runQuery(txn, `INSERT INTO presetName(pName) VALUES(?)`, [
+        newPresetName,
+      ]);
 
       const pid = (
-        await db.getFirstAsync<{ p: number }>(
+        await txn.getFirstAsync<{ p: number }>(
           `SELECT pid AS p FROM presetName WHERE pName = ?`,
           [newPresetName],
         )
@@ -32,13 +28,12 @@ export async function insertPreset(
       const placeholder = newPresetButtons.map(() => "(?, ?, ?)").join(", ");
       const prms = newPresetButtons.flatMap<number>((b) => [pid, b.idx, b.bid]);
 
-      const result2 = await db.runAsync(
+      await runQuery(
+        txn,
         `INSERT INTO buttonPreset(pid, idx, bid) VALUES ${placeholder}`,
         prms,
+        newPresetButtons.length,
       );
-      if (result2.changes !== newPresetButtons.length) {
-        throw new Error("Fail inserting preset buttons.");
-      }
     });
   } catch (e: unknown) {
     if (e instanceof Error) {
@@ -62,6 +57,7 @@ export async function updatePresetName(
     if (e instanceof Error) {
       throw new Error(`updatePresetName: ${e.message}(pid=${pid})`);
     }
+    throw e;
   }
 }
 
@@ -71,23 +67,26 @@ export async function updatePresetButtons(
   newButtons: Buttons[],
 ) {
   try {
-    await db.withTransactionAsync(async () => {
+    await db.withExclusiveTransactionAsync(async (txn) => {
       const numButtons = await countRows(
-        db,
+        txn,
         `SELECT COUNT(*) FROM buttonPreset WHERE pid = ?`,
         [pid],
       );
-      await runQuery(
-        db,
-        `DELETE FROM buttonPreset WHERE pid = ?`,
-        [pid],
-        numButtons,
-      );
+
+      if (numButtons > 0) {
+        await runQuery(
+          txn,
+          `DELETE FROM buttonPreset WHERE pid = ?`,
+          [pid],
+          numButtons,
+        );
+      }
 
       const placeholder = newButtons.map(() => "(?, ?, ?)").join(", ");
       const prms = newButtons.flatMap<number>((b) => [pid, b.idx, b.bid]);
       await runQuery(
-        db,
+        txn,
         `INSERT INTO buttonPreset(pid, idx, bid) VALUES ${placeholder}`,
         prms,
         newButtons.length,
@@ -97,66 +96,34 @@ export async function updatePresetButtons(
     if (e instanceof Error) {
       throw new Error(`updatePresetButtons: ${e.message}`);
     }
-  }
-}
-
-export async function deletePresetByPid(db: SQLiteDatabase, pid: string) {
-  try {
-    await db.withTransactionAsync(async () => {
-      const numButtons = await countRows(
-        db,
-        `SELECT COUNT(*) FROM buttonPreset WHERE pid = ?`,
-        [pid],
-      );
-      if (!numButtons) throw new Error(`Can't get the number of buttons`);
-
-      await runQuery(db, `DELETE FROM presetName WHERE pid = ?`, [pid]);
-      await runQuery(
-        db,
-        `DELETE FROM buttonPreset WHERE pid = ?`,
-        [pid],
-        numButtons,
-      );
-    });
-  } catch (e: unknown) {
-    if (e instanceof Error) {
-      throw new Error(`deletePreset: ${e.message}(pid = ${pid})`);
-    }
     throw e;
   }
 }
 
-export async function deletePresetByBid(db: SQLiteDatabase, bid: number) {
-  const rows = await countRows(
-    db,
-    `SELECT COUNT(*) FROM buttonPreset WHERE bid = ?`,
-    [bid],
-  );
-  if (!rows) {
-    throw new Error(
-      `deletePresetByBid: Can't find any rows with bid = ${bid}.`,
-    );
-  }
+export async function deletePresetByPid(db: SQLiteDatabase, pid: number) {
   try {
-    await runQuery(db, `DELETE FROM buttonPreset WHERE bid = ?`, [bid], rows);
+    await runQuery(db, `DELETE FROM presetName WHERE pid = ?`, [pid]);
   } catch (e: unknown) {
     if (e instanceof Error) {
-      throw new Error(`deletePresetByBid: ${e.message}(bid=${bid})`);
+      throw new Error(`deletePresetByPid: ${e.message}(pid = ${pid})`);
     }
+    throw e;
   }
 }
 
 export async function fetchPresetNameList(
   db: SQLiteDatabase,
 ): Promise<Presets[]> {
-  return await db.getAllAsync<Presets>(`SELECT pid, pName FROM presetName`);
+  return await db.getAllAsync<Presets>(
+    `SELECT pid, pName FROM presetName ORDER BY pid`,
+  );
 }
 
 export async function fetchPresetButtons(
   db: SQLiteDatabase,
   pid: number,
 ): Promise<Buttons[]> {
-  const sql = `SELECT bid, b.bName, idx
+  const sql = `SELECT b.bid, b.bName, idx
   FROM buttonPreset AS p
   INNER JOIN button AS b ON p.bid=b.bid
   WHERE pid = ?

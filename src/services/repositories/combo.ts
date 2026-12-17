@@ -1,8 +1,6 @@
 import { runQuery } from "@/utils/repository";
 import { SQLiteDatabase } from "expo-sqlite";
 
-import { deleteComboSetByCoid } from "./comboSet";
-
 export async function insertCombo(
   db: SQLiteDatabase,
   cmb: string,
@@ -17,6 +15,7 @@ export async function insertCombo(
     if (e instanceof Error) {
       throw new Error(`insertCombo: ${e.message}(combo=${cmb}, chid=${chid})`);
     }
+    throw e;
   }
 }
 
@@ -34,48 +33,17 @@ export async function updateCombo(
     if (e instanceof Error) {
       throw new Error(`updateCombo: ${e.message}(coid = ${coid})`);
     }
+    throw e;
   }
 }
 
 export async function deleteComboByCoid(db: SQLiteDatabase, coid: number) {
   try {
-    await db.withTransactionAsync(async () => {
-      await runQuery(db, `DELETE FROM combo WHERE coid = ?`, [coid]);
-      await deleteComboSetByCoid(db, coid);
-    });
+    await runQuery(db, `DELETE FROM combo WHERE coid = ?`, [coid]);
   } catch (e: unknown) {
     if (e instanceof Error) {
-      throw new Error(`deleteCombo: ${e.message}(coid=${coid})`);
+      throw new Error(`deleteComboByCoid: ${e.message}(coid=${coid})`);
     }
-  }
-}
-
-export async function deleteComboByChid(db: SQLiteDatabase, chid: number) {
-  const coids: { coid: number }[] = await db.getAllAsync<{ coid: number }>(
-    `SELECT coid FROM combo WHERE chid = ?`,
-    chid,
-  );
-  const placeholder = coids.map(() => "?").join(" OR ");
-
-  if (!coids) {
-    throw new Error(
-      `deleteComboByChid: Can't find any combo with chid = ${chid}.`,
-    );
-  }
-
-  try {
-    await db.withTransactionAsync(async () => {
-      await db.runAsync(`DELETE FROM combo WHERE chid = ?`, chid);
-      await runQuery(
-        db,
-        `DELETE FROM comboSet WHERE coid = ${placeholder}`,
-        coids.map((i) => i.coid),
-        coids.length,
-      );
-    });
-  } catch (e: unknown) {
-    if (e instanceof Error) {
-      throw new Error(`deleteComboByChid: ${e.message}.(chid = ${chid})`);
-    }
+    throw e;
   }
 }

@@ -3,6 +3,7 @@ import { INIT_DB } from "./scheme";
 const DB_VERSION = 1;
 
 export async function initializeDB(db: SQLiteDatabase) {
+  await db.execAsync(`PRAGMA foreign_keys = ON`);
   const row = await db.getFirstAsync<{ user_version: number }>(
     "PRAGMA user_version",
   );
