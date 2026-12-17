@@ -45,4 +45,18 @@ CREATE TABLE IF NOT EXISTS comboSet(
   , value INTEGER NOT NULL
   , PRIMARY KEY(coid, tid)
 );
+
+CREATE TRIGGER IF NOT EXISTS comboSet_value_check_insert
+BEFORE INSERT ON comboSet
+WHEN (SELECT type FROM tag WHERE tid = NEW.tid) = 0 AND NEW.value NOT IN (0, 1)
+BEGIN
+  SELECT RAISE(ABORT, 'comboSet.value must be 0 or 1 for a type 0 tag');
+end;
+
+CREATE TRIGGER IF NOT EXISTS comboSet_value_check_update
+BEFORE UPDATE OF tid, value ON comboSet
+WHEN (SELECT type FROM tag WHERE tid = NEW.tid)=0 AND NEW.value NOT IN (0, 1)
+BEGIN 
+  SELECT RAISE(ABORT, 'comboSet.value must be 0 or 1 for a type 0 tag');
+END;
 `;
