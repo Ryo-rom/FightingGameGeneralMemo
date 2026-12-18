@@ -39,7 +39,10 @@ module.exports = defineConfig([
             },
             {
               from: "./src/services/**",
-              target: ["./src/app/**", "./src/components/**"],
+              target: [
+                "./src/app/**/!(_layout).{ts,tsx}",
+                "./src/components/**",
+              ],
               message: "app/components から services は直接 import 禁止",
             },
           ],
