@@ -43,4 +43,21 @@ export const Icons = {
   info: { family: "Feather", name: "info" },
 } as const;
 
+const BUTTON_ICON_KEYS = [
+  "check",
+  "next",
+  "delete",
+  "downLeft",
+  "down",
+  "downRight",
+  "left",
+  "right",
+  "upLeft",
+  "up",
+  "upRight",
+];
+
+export const BUTTON_ICON_PREFIX = "#";
+export const BUTTON_ICON = BUTTON_ICON_KEYS.map((b) => BUTTON_ICON_PREFIX + b);
+
 export type IconKey = keyof typeof Icons;
