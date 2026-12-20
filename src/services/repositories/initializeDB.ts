@@ -1,4 +1,5 @@
 import { SQLiteDatabase } from "expo-sqlite";
+import { insertDefaultButton } from "./insertDefaultButton";
 import { INIT_DB } from "./scheme";
 const DB_VERSION = 1;
 
@@ -12,6 +13,7 @@ export async function initializeDB(db: SQLiteDatabase) {
 
   if (current === 0) {
     await db.execAsync(INIT_DB);
+    await insertDefaultButton(db);
     current = 1;
   }
 
