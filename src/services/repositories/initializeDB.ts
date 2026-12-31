@@ -1,5 +1,6 @@
 import { SQLiteDatabase } from "expo-sqlite";
 import { insertDefaultButton } from "./insertDefaultButton";
+import { INSERT_MOCK } from "./mockSeed";
 import { INIT_DB } from "./scheme";
 const DB_VERSION = 1;
 
@@ -22,4 +23,6 @@ export async function initializeDB(db: SQLiteDatabase) {
     await MIGRATIONS[v](db);
     await db.execAsync(`PRAGMA user_version = ${v + 1}`);
   }
+
+  if (__DEV__) await db.execAsync(INSERT_MOCK);
 }
